@@ -4,7 +4,7 @@
 
 Get photos from your iPhone straight into a [Claude Code](https://claude.com/claude-code) project. You don't have to AirDrop them, convert HEIC files or copy anything by hand.
 
-Type **`/foto`** in Claude Code. A menu opens at the mouse pointer:
+Type **`/photo`** in Claude Code. A menu opens at the mouse pointer:
 
 - **Take Photo**, **Scan Documents**, **Add Sketch**: your iPhone's camera wakes up. Use the photo on the phone, and it lands in `./photos/` in the project.
 - **Choose from photos …**: the macOS Photos picker, with your iCloud photos and multiple selection.
@@ -15,7 +15,17 @@ It's the same Continuity Camera feature you get from right-clicking the desktop 
 
 ## Install
 
-macOS 14 or later, with the Xcode command line tools for `swiftc`. The iPhone needs to be signed in to the same Apple Account as the Mac, with Wi-Fi and Bluetooth on. It does not need to be unlocked.
+macOS 14 or later. The iPhone needs to be signed in to the same Apple Account as the Mac, with Wi-Fi and Bluetooth on. It does not need to be unlocked.
+
+**The signed, notarized app** (website: [bjarby.com/claude-photo](https://bjarby.com/claude-photo/)):
+
+```sh
+curl -fsSL https://bjarby.com/claude-photo/install.sh | zsh
+```
+
+It downloads `ClaudeDrop.app`, checks its SHA-256 checksum and puts it in `~/Applications`. It then runs `claude-drop install`, which links `claude-drop` into `~/.local/bin` and copies the `/photo` skill into `~/.claude/skills/photo`. You can also download the zip from the [releases](https://github.com/fltman/claude-drop/releases), move the app to Applications and run `ClaudeDrop.app/Contents/MacOS/claude-drop install` yourself. `claude-drop uninstall` removes both links again.
+
+**From source** (needs the Xcode command line tools for `swiftc`):
 
 ```sh
 git clone https://github.com/fltman/claude-drop.git
@@ -23,7 +33,9 @@ cd claude-drop
 ./install.sh
 ```
 
-This builds `build/ClaudeDrop.app`, links `claude-drop` into `~/.local/bin` and links the skill into `~/.claude/skills/foto`.
+This builds `build/ClaudeDrop.app` (ad hoc signed), links `claude-drop` into `~/.local/bin` and links the repo's `skill/` folder into `~/.claude/skills/photo`, so edits to the skill show up at once.
+
+Restart Claude Code after installing, then type `/photo`.
 
 ## Command line
 
@@ -64,6 +76,10 @@ There is one more workaround. An app started from a terminal is not allowed to t
 
 To debug, run with `CLAUDE_DROP_DEBUG=1`. It logs the menu's device items and what was received to stderr.
 
+## Releasing
+
+`scripts/release.sh` builds the Xcode project from `project.yml` (xcodegen), archives it with Developer ID and the hardened runtime, sends it to Apple's notary service with the account signed in to Xcode, staples the ticket and checks it with Gatekeeper. It writes `dist/ClaudeDrop-<version>.zip` and updates the download, version and checksum in `site/`.
+
 ## License
 
-MIT
+MIT. Claude Drop is an independent tool for Claude Code. It isn't made by or affiliated with Anthropic.

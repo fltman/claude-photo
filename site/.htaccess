@@ -1,0 +1,10 @@
+# Optional: ignored if the server doesn't allow .htaccess overrides.
+AddType application/zip .zip
+AddType text/plain .sha256
+AddCharset utf-8 .html .css .sha256
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/svg+xml "access plus 1 month"
+</IfModule>

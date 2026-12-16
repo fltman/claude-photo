@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Drop — from your iPhone's camera to Claude Code in one command</title>
+  <meta name="description" content="A free, open-source Mac tool for Claude Code. Type /photo, take the picture with your iPhone, and it lands in your project as a JPEG — with Claude already looking at it. No AirDrop, no HEIC, no dragging files.">
+  <meta property="og:title" content="Claude Drop — /photo for Claude Code">
+  <meta property="og:description" content="Type /photo, take the picture with your iPhone, and it lands in your project with Claude already looking at it.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bjarby.com/claude-photo/">
+  <meta property="og:image" content="https://bjarby.com/claude-photo/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <link rel="canonical" href="https://bjarby.com/claude-photo/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0d16" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f6fc" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/style.css?v=2">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top">
+    <img src="assets/icon.svg" alt="" width="28" height="28">
+    <span>Claude Drop</span>
+  </a>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#questions">Questions</a>
+    <a href="https://github.com/fltman/claude-drop">GitHub</a>
+    <a class="nav-cta" href="#install">Install</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Free · open source · for Claude Code on the Mac</p>
+      <h1>From your iPhone's camera to Claude, <span class="glow">in one command</span>.</h1>
+      <p class="lede">
+        Type <code>/photo</code> in Claude Code and your iPhone's camera wakes up. Take the picture, and it lands in
+        your project as a JPEG, with Claude already looking at it. You don't need AirDrop, HEIC conversion or
+        dragging files around.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#install">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+          Install
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/fltman/claude-drop">View on GitHub</a>
+      </div>
+      <p class="meta">
+        Version <span data-version>1.0</span> · macOS 14 or later · Apple Silicon &amp; Intel ·
+        signed &amp; notarized · <span data-size>144 KB</span>
+      </p>
+    </div>
+
+    <div class="hero-visual">
+      <div class="demo" id="demo" data-step="0" aria-label="Animation: typing /photo in Claude Code, choosing Take Photo, taking the picture on an iPhone, and Claude describing it">
+        <div class="term">
+          <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span class="term-title">my-app — claude</span></div>
+          <div class="term-body">
+            <p class="t-line t-prompt"><span class="t-caret">&gt;</span> <span id="t-typed"></span><span class="t-cursor"></span></p>
+            <p class="t-line t-run"><span class="t-dot">●</span> <b>Bash</b>(claude-drop photo)</p>
+            <p class="t-line t-wait">  ⎿ Waiting for the photo …</p>
+            <p class="t-line t-saved">  ⎿ <span class="t-path">photos/photo-20261216-045033.jpg</span></p>
+            <p class="t-line t-read"><span class="t-dot">●</span> <b>Read</b>(photos/photo-20261216-045033.jpg)</p>
+            <p class="t-line t-reply"><span class="t-dot t-claude">●</span> Got it: a whiteboard sketch of the sign-up flow. There are three screens, <i>Email</i> → <i>Code</i> → <i>Welcome</i>, with a "resend" loop on the second. I'll build them in <code>src/signup/</code>.</p>
+          </div>
+        </div>
+
+        <div class="cmenu" aria-hidden="true">
+          <div class="cm-item cm-parent">Import from iPhone <span>›</span></div>
+          <div class="cm-sep"></div>
+          <div class="cm-item">Choose from photos …</div>
+          <div class="cm-sep"></div>
+          <div class="cm-item">Cancel</div>
+          <div class="cm-sub">
+            <div class="cm-head">iPhone</div>
+            <div class="cm-item cm-take">Take Photo</div>
+            <div class="cm-item">Scan Documents</div>
+            <div class="cm-item">Add Sketch</div>
+          </div>
+        </div>
+
+        <div class="phone" aria-hidden="true">
+          <div class="ph-screen">
+            <svg class="ph-shot" viewBox="0 0 180 240">
+              <rect x="0" y="0" width="180" height="240" fill="#e9ecef"/>
+              <rect x="10" y="22" width="160" height="196" rx="4" fill="#fbfcfd" stroke="#cfd5dc"/>
+              <g fill="none" stroke="#2a4bd0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="24" y="44" width="40" height="62" rx="5"/>
+                <rect x="116" y="44" width="40" height="62" rx="5"/>
+                <rect x="70" y="140" width="40" height="62" rx="5"/>
+                <path d="M64 75h50m-6-5 6 5-6 5"/>
+                <path d="M136 106c0 22-18 34-26 50m1-8-1 8 7-3"/>
+                <path d="M70 172c-30 0-46-24-46-62m-4 7 4-7 4 7"/>
+              </g>
+              <g stroke="#d6453d" stroke-width="2" stroke-linecap="round"><path d="M31 58h26M31 66h18M123 58h26M123 66h14M77 154h26M77 162h20"/></g>
+            </svg>
+            <span class="ph-flash"></span>
+            <span class="ph-shutter"></span>
+            <span class="ph-use">Use Photo</span>
+          </div>
+        </div>
+      </div>
+      <p class="demo-note"><button type="button" class="replay" id="replay">Replay</button><span>An illustration. Your own photo lands in <code>./photos</code>.</span></p>
+    </div>
+  </section>
+
+  <!-- Story -->
+  <section class="story">
+    <h2>Five steps became one</h2>
+    <p>
+      Getting a phone photo into a coding session used to take five steps: take it, AirDrop it, find it in Downloads,
+      convert it from HEIC, and drag it into the project before telling Claude where it is. Claude Drop puts the
+      Mac's own Continuity Camera, the <i>Import from iPhone</i> you get when you right-click the desktop, behind a
+      single command.
+    </p>
+    <div class="stats">
+      <div class="stat"><b>1</b><span>command: /photo</span></div>
+      <div class="stat"><b>0</b><span>files to move by hand</span></div>
+      <div class="stat"><b>0</b><span>network requests</span></div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <h2>Whatever the picture is, it ends up in your project</h2>
+    <div class="grid">
+      <article class="card">
+        <div class="card-icon ci-blue"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+        <h3>Take a photo</h3>
+        <p>A whiteboard, a broken screen, a circuit board. The iPhone's camera opens on its own, and the phone doesn't even need to be unlocked.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon ci-violet"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></div>
+        <h3>Scan a document</h3>
+        <p>Edge detection, perspective correction and several pages, saved as one PDF that Claude can read.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon ci-gold"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
+        <h3>Add a sketch</h3>
+        <p>Draw on the phone with your finger or Apple Pencil on an iPad, and the drawing arrives as a PNG.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon ci-green"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></div>
+        <h3>Choose from your photos</h3>
+        <p>Already took it? The Photos picker shows your iCloud library. Pick as many as you like, and HEIC files become JPEG.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon ci-blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8.5 15.5a5 5 0 0 1 0-7m7 0a5 5 0 0 1 0 7M5.6 18.4a9 9 0 0 1 0-12.8m12.8 0a9 9 0 0 1 0 12.8"/></svg></div>
+        <h3>Already AirDropped?</h3>
+        <p>Ask Claude to fetch it. Claude Drop collects the latest images from Downloads, converts them and leaves the originals where they are.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon ci-violet"><svg viewBox="0 0 24 24"><path d="m5 8 4 4-4 4M12 17h7"/></svg></div>
+        <h3>Plain command line too</h3>
+        <p><code>claude-drop photo --to assets</code> prints the saved paths, one per line. It works from any script, not just Claude.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="private" id="how">
+    <div class="private-text">
+      <h2>How it works</h2>
+      <p>
+        <code>/photo</code> is a Claude Code skill. It runs <code>claude-drop</code>, a small Mac app that shows the
+        Continuity Camera menu at your mouse pointer and waits for the picture. When the picture arrives, the app
+        saves it, prints the path and quits. Claude then reads the image and carries on.
+      </p>
+      <ul class="method">
+        <li><b>Nothing leaves your Mac.</b> The photo travels from your iPhone to your Mac over Apple's own Continuity, and Claude Drop makes no network requests.</li>
+        <li><b>Only what you pick.</b> The Photos picker gives the app the photos you select and nothing else. It needs no access to your library.</li>
+        <li><b>Plain files.</b> Photos are saved as JPEG, scans as PDF and sketches as PNG, in <code>./photos</code> or wherever you ask.</li>
+        <li><b>Signed and notarized.</b> The app is signed with Developer ID and notarized by Apple. The source is on GitHub under the MIT license.</li>
+        <li><b>One honest caveat.</b> Apple only documents Continuity Camera for regular apps with a menu bar. Getting it into a command uses undocumented parts of macOS, so a future macOS update could break the camera menu. The Photos picker uses public APIs only.</li>
+      </ul>
+    </div>
+    <figure class="flow" aria-label="The flow: /photo, Continuity Camera, photos folder, Claude">
+      <ol>
+        <li><span class="fl-n">1</span><div><b>/photo</b><span>You type it in Claude Code.</span></div></li>
+        <li><span class="fl-n">2</span><div><b>Take Photo</b><span>A menu opens at the pointer, and the iPhone's camera wakes up.</span></div></li>
+        <li><span class="fl-n">3</span><div><b>photos/photo-….jpg</b><span>The picture is saved in the project.</span></div></li>
+        <li><span class="fl-n">4</span><div><b>Claude looks at it</b><span>…and carries on with what you asked.</span></div></li>
+      </ol>
+    </figure>
+  </section>
+
+  <!-- Install -->
+  <section class="download" id="install">
+    <div class="dl-card">
+      <img src="assets/icon.svg" alt="" width="84" height="84">
+      <h2>Install Claude Drop</h2>
+      <p>Free and open source, with no account or analytics. Paste this into Terminal:</p>
+      <div class="oneliner">
+        <code id="oneliner">curl -fsSL https://bjarby.com/claude-photo/install.sh | zsh</code>
+        <button type="button" class="copy" id="copy" aria-label="Copy the install command">Copy</button>
+      </div>
+      <p class="small">
+        It downloads the notarized app, checks its SHA-256 checksum and puts it in <code>~/Applications</code>. It then links <code>claude-drop</code>
+        into <code>~/.local/bin</code> and the <code>/photo</code> skill into <code>~/.claude/skills</code>.
+        <a href="install.sh">Read the script</a> first if you like.
+      </p>
+      <p class="or">or by hand</p>
+      <a class="btn btn-ghost" href="download/ClaudeDrop-1.0.zip" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+        Download version <span data-version>1.0</span>
+      </a>
+      <ol class="steps">
+        <li>Unzip the download and move <code>ClaudeDrop.app</code> to Applications.</li>
+        <li>In Terminal, run <code>/Applications/ClaudeDrop.app/Contents/MacOS/claude-drop install</code></li>
+        <li>Restart Claude Code and type <code>/photo</code>.</li>
+      </ol>
+      <p class="meta">macOS 14 or later · Apple Silicon &amp; Intel · signed with Developer ID and notarized by Apple · <span data-size>144 KB</span></p>
+      <details class="checksum">
+        <summary>SHA-256 checksum</summary>
+        <code data-sha>952804495a7ec1bf7a14f47dc9bb43d55b477326730eb4df8ff88c9031028ca2</code>
+      </details>
+      <p class="small">
+        Your iPhone (or iPad) needs to be signed in to the same Apple Account as the Mac, with Wi-Fi and Bluetooth on.
+        Is <code>~/.local/bin</code> missing from your PATH? The installer tells you which line to add.
+      </p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" id="questions">
+    <h2>Questions</h2>
+    <details>
+      <summary>Does the phone need to be unlocked?</summary>
+      <p>No. It needs to be nearby with Wi-Fi and Bluetooth on, signed in to the same Apple Account as the Mac. The camera opens even on a locked phone.</p>
+    </details>
+    <details>
+      <summary>Why are the photos smaller than the ones in my camera roll?</summary>
+      <p>Continuity Camera sends photos at about 1440 × 1920 pixels. That's plenty for Claude to read text and see details. For full resolution, take the picture as usual and use <i>Choose from photos …</i>.</p>
+    </details>
+    <details>
+      <summary>Where do the photos go?</summary>
+      <p>Into <code>./photos</code> in the project you're working in. Tell Claude another place ("put it in assets") and it passes <code>--to assets</code>. If the folder is new in a git repository, Claude asks whether to commit it or ignore it.</p>
+    </details>
+    <details>
+      <summary>Can I use it without Claude Code?</summary>
+      <p>Yes. <code>claude-drop photo</code>, <code>pick</code>, <code>scan</code> and <code>airdrop</code> work from any terminal or script. Each saved file is printed as a path on its own line.</p>
+    </details>
+    <details>
+      <summary>Nothing happens, or the menu has no iPhone in it.</summary>
+      <p>Right-click your desktop and check that <i>Import from iPhone</i> lists your phone. If it doesn't, check the Apple Account, Wi-Fi and Bluetooth. If it does, run <code>CLAUDE_DROP_DEBUG=1 claude-drop photo</code> and <a href="https://github.com/fltman/claude-drop/issues">open an issue</a> with the output.</p>
+    </details>
+    <details>
+      <summary>How do I uninstall it?</summary>
+      <p>Run <code>claude-drop uninstall</code>. It removes the command and the skill. Then move <code>ClaudeDrop.app</code> to the Trash.</p>
+    </details>
+    <details>
+      <summary>Is this made by Anthropic?</summary>
+      <p>No. Claude Drop is an independent, open-source tool for Claude Code. It isn't made, endorsed or supported by Anthropic.</p>
+    </details>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>
+    Made by Anders Bjarby ·
+    <a href="https://github.com/fltman/claude-drop">GitHub</a> ·
+    <a href="https://www.patreon.com/AndersBjarby">Support on Patreon</a>
+  </p>
+  <p class="fine">Claude and Claude Code are trademarks of Anthropic. Claude Drop is not affiliated with Anthropic. iPhone and Continuity Camera are trademarks of Apple.</p>
+</footer>
+
+<script src="assets/app.js?v=2"></script>
+</body>
+</html>

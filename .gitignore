@@ -1,4 +1,8 @@
 build/
+dist/
 photos/
 foton/
 .DS_Store
+ClaudeDrop.xcodeproj/
+Config/
+site/download/

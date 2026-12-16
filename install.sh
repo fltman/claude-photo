@@ -1,19 +1,12 @@
 #!/bin/zsh
-# Builds ClaudeDrop.app, puts `claude-drop` on your PATH and installs the /foto skill for Claude Code.
+# For working on claude-drop: builds from source and links the skill folder, so edits show up at once.
+# Everyone else: download the notarized app from https://bjarby.com/claude-photo/ (or the GitHub release).
 set -euo pipefail
 cd "${0:A:h}"
-
-./build.sh >/dev/null
-BIN="$PWD/build/ClaudeDrop.app/Contents/MacOS/claude-drop"
-
-mkdir -p "$HOME/.local/bin" "$HOME/.claude/skills"
-ln -sfn "$BIN" "$HOME/.local/bin/claude-drop"
-ln -sfn "$PWD/skill" "$HOME/.claude/skills/foto"
-
-echo "Installed:"
+BIN=$(./build.sh)
+"$BIN" install >/dev/null
+rm -rf "$HOME/.claude/skills/photo"
+ln -sfn "$PWD/skill" "$HOME/.claude/skills/photo"
+echo "Installed from source:"
 echo "  ~/.local/bin/claude-drop -> $BIN"
-echo "  ~/.claude/skills/foto    -> $PWD/skill"
-case ":$PATH:" in
-  *":$HOME/.local/bin:"*) ;;
-  *) echo "Note: ~/.local/bin is not on your PATH. Add it, e.g. in ~/.zshrc:  export PATH=\"\$HOME/.local/bin:\$PATH\"" ;;
-esac
+echo "  ~/.claude/skills/photo   -> $PWD/skill"
