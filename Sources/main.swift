@@ -166,7 +166,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindo
     var receiver: Receiver!
     var label: NSTextField!
     var saved: [URL] = []
-    var highlighted: NSMenuItem?
+    var chosen: NSMenuItem?
+    var lastHighlight: NSMenuItem?   // senast markerade val (nollställs inte när menyn stängs)
     var cancelItem: NSMenuItem?
     var timer: Timer?
 
@@ -228,17 +229,23 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindo
         let importItem = Controller.importFromDeviceItem()
         menu.addItem(importItem)
         menu.addItem(.separator())
-        let pick = NSMenuItem(title: "Välj bland tagna bilder …", action: #selector(noop), keyEquivalent: "")
+        let pick = NSMenuItem(title: "Välj bland tagna bilder …", action: #selector(menuChoice(_:)), keyEquivalent: "")
         pick.target = self
         menu.addItem(pick)
         pickItem = pick
         menu.addItem(.separator())
-        let cancel = NSMenuItem(title: saved.isEmpty ? "Avbryt" : "Klar (\(saved.count) sparade)", action: #selector(noop), keyEquivalent: "")
+        let cancel = NSMenuItem(title: saved.isEmpty ? "Avbryt" : "Klar (\(saved.count) sparade)", action: #selector(menuChoice(_:)), keyEquivalent: "")
         cancel.target = self
         menu.addItem(cancel)
         cancelItem = cancel
-        highlighted = nil
+        chosen = nil
+        lastHighlight = nil
+        importItem.submenu?.delegate = self      // för att se markeringar i undermenyn också
         label.stringValue = "Välj i menyn …"
+        // Vilket val som togs: menyerna postar didSendAction för både våra egna val och Continuity-valen.
+        let observer = NotificationCenter.default.addObserver(forName: NSMenu.didSendActionNotification, object: nil, queue: nil) { [weak self] n in
+            if let item = n.userInfo?["MenuItem"] as? NSMenuItem { self?.chosen = item }
+        }
 
         // Visa som kontextmeny (högerklick), knuten till den osynliga mottagaren.
         let content = panel.contentView!
@@ -252,9 +259,37 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindo
             menu.popUp(positioning: nil, at: NSPoint(x: 0, y: content.bounds.height), in: content)
         }
 
-        // popUp blockerar tills menyn stängs. Inget markerat = användaren stängde menyn.
-        if highlighted == nil || highlighted === cancelItem { finish(); return }
-        if highlighted === pickItem { showPicker(); return }
+        // popUp blockerar tills menyn stängs; åtgärden kan skickas strax efter. Avgör på nästa varv.
+        DispatchQueue.main.async {
+            NotificationCenter.default.removeObserver(observer)
+            self.afterMenu()
+        }
+    }
+
+    func afterMenu() {
+        if ProcessInfo.processInfo.environment["CLAUDE_DROP_DEBUG"] != nil { log("valt: \(chosen?.title ?? "inget")") }
+        // Continuity-valen skickar inte alltid didSendAction (SidecarUI hanterar dem själv),
+        // så ett markerat Continuity-val när menyn stängdes räknas som valt.
+        let continuity = NSSelectorFromString("importFromDevice:")
+        let item = chosen ?? (lastHighlight?.action == continuity ? lastHighlight : nil)
+        if ProcessInfo.processInfo.environment["CLAUDE_DROP_DEBUG"] != nil { log("markerat sist: \(lastHighlight?.title ?? "inget")") }
+        guard let item, item !== cancelItem else { finish(); return }
+        if item === pickItem { showPicker(); return }
+        // Klicket på ett Continuity-val i vår kontextmeny skickas inte vidare av AppKit (telefonen
+        // vaknar aldrig). Skicka åtgärden till SidecarMenuController själva.
+        // Varje val bär en SidecarServiceAction; be den själv hämta bilden till vår mottagare.
+        if chosen == nil {
+            panel.makeKeyAndOrderFront(nil)
+            panel.makeFirstResponder(receiver)
+            let invoke = NSSelectorFromString("invokeWithResponder:")
+            if let service = item.representedObject as? NSObject, service.responds(to: invoke) {
+                typealias Fn = @convention(c) (NSObject, Selector, NSResponder) -> Void
+                unsafeBitCast(service.method(for: invoke), to: Fn.self)(service, invoke, receiver)
+                if ProcessInfo.processInfo.environment["CLAUDE_DROP_DEBUG"] != nil { log("skickade invokeWithResponder: för '\(item.title)'") }
+            } else {
+                log("kunde inte starta Continuity-valet '\(item.title)'"); finish(); return
+            }
+        }
         label.stringValue = "Ta bilden på telefonen … (Esc avbryter)"
         timer = Timer.scheduledTimer(withTimeInterval: opts.timeout, repeats: false) { [weak self] _ in
             log("Ingen bild inom \(Int(self?.opts.timeout ?? 0)) s.")
@@ -289,7 +324,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindo
         fn(ctl, sel, menu, event, 0, responder)
     }
 
-    @objc func noop() {}   // valet läses av via `highlighted` när menyn stängts
+    @objc func menuChoice(_ sender: NSMenuItem) { chosen = sender }
 
     func menuWillOpen(_ menu: NSMenu) {
         if ProcessInfo.processInfo.environment["CLAUDE_DROP_DEBUG"] != nil {
@@ -318,7 +353,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindo
         }
     }
 
-    func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) { highlighted = item }
+    func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) { if let item { lastHighlight = item } }
 
     func receive(_ pb: NSPasteboard) -> Bool {
         timer?.invalidate()
