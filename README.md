@@ -2,12 +2,14 @@
 
 [![Support me on Patreon](https://img.shields.io/badge/Patreon-Support%20my%20work-FF424D?style=flat&logo=patreon&logoColor=white)](https://www.patreon.com/AndersBjarby)
 
-Get photos from your iPhone straight into a [Claude Code](https://claude.com/claude-code) project. You don't have to AirDrop them, convert HEIC files or copy anything by hand.
+Get photos from your iPhone straight into a [Claude Code](https://claude.com/claude-code) project, both new ones and ones you already took. You don't have to AirDrop them, convert HEIC files or copy anything by hand.
 
 Type **`/photo`** in Claude Code. A menu opens at the mouse pointer:
 
-- **Take Photo**, **Scan Documents**, **Add Sketch**: your iPhone's camera wakes up. Use the photo on the phone, and it lands in `./photos/` in the project.
-- **Choose from photos …**: the macOS Photos picker, with your iCloud photos and multiple selection.
+- **A new photo with the iPhone's camera.** *Take Photo*, *Scan Documents* or *Add Sketch* wakes up the phone's camera, even when it's locked. Use the photo on the phone, and it lands in `./photos/` in the project.
+- **Photos you already took, from your iCloud Photos library.** *Choose from photos …* opens the macOS Photos picker with your whole library and multiple selection. HEIC becomes JPEG.
+
+Website: [bjarby.com/claude-photo](https://bjarby.com/claude-photo/)
 
 Claude then looks at the images, so you can go straight on to what you wanted them for. You can also just say *"import the photo I took yesterday"* or *"put it in assets"*.
 
