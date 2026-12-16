@@ -18,5 +18,7 @@ Skillen ligger i `skill/` och är symlänkad till `~/.claude/skills/foto`.
 
 ## Bra att veta
 
+- Continuity-valen (*Take Photo* m.fl.) kommer från SidecarUI, inte från AppKit. Menyvalet skapas med AppKits privata `+[NSMenuItem standardImportFromDeviceMenuItem]` och knyts till mottagaren med `-[SidecarMenuController updateMenu:withEvent:withFlags:withResponder:]`. Mottagaren måste vara en **textvy** (`NSTextView`), annars förblir valen gråa. Den publika identifieraren `NSMenuItem.importFromDeviceIdentifier` fylls bara i när valet sitter i en huvudmeny, och en bakgrundsapp har ingen huvudmeny.
+- Felsökning: `CLAUDE_DROP_DEBUG=1` loggar menyns innehåll och valideringen till stderr.
 - Appen startar om sig själv via `open`. Startad direkt från en terminal får den inte fokus, och utan fokus fyller macOS inte i Continuity Camera-raden.
 - Bildväljaren (PHPicker) kräver ingen behörighet till biblioteket. Den lämnar ut bara de bilder du väljer, och HEIC levereras som JPEG.

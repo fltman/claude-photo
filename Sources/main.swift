@@ -135,24 +135,25 @@ final class KeyPanel: NSPanel {
 }
 
 /// Första responder som tar emot bilden från telefonen via tjänstemekanismen.
-final class Receiver: NSView, NSServicesMenuRequestor {
+/// Måste vara en textvy: SidecarUI aktiverar bara Continuity-valen när första responder är en
+/// "textinsättningsvy" (NSTextInputClient). Vi tar emot pasteboarden innan något infogas.
+final class Receiver: NSTextView {
     var onReceive: ((NSPasteboard) -> Bool)?
     var onCancel: (() -> Void)?
 
-    override var acceptsFirstResponder: Bool { true }
-
     override func validRequestor(forSendType sendType: NSPasteboard.PasteboardType?,
                                  returnType: NSPasteboard.PasteboardType?) -> Any? {
+        if ProcessInfo.processInfo.environment["CLAUDE_DROP_DEBUG"] != nil {
+            log("validRequestor send=\(sendType?.rawValue ?? "nil") return=\(returnType?.rawValue ?? "nil")")
+        }
         if let r = returnType, NSImage.imageTypes.contains(r.rawValue) { return self }
         return super.validRequestor(forSendType: sendType, returnType: returnType)
     }
 
-    func readSelection(from pboard: NSPasteboard) -> Bool { onReceive?(pboard) ?? false }
-    func writeSelection(to pboard: NSPasteboard, types: [NSPasteboard.PasteboardType]) -> Bool { false }
-
-    override func keyDown(with event: NSEvent) {
-        if event.keyCode == 53 { onCancel?() } else { super.keyDown(with: event) }   // Esc
-    }
+    override func readSelection(from pboard: NSPasteboard) -> Bool { onReceive?(pboard) ?? false }
+    override func readSelection(from pboard: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool { onReceive?(pboard) ?? false }
+    override func insertText(_ string: Any, replacementRange: NSRange) {}      // inga tangenttryck in i vyn
+    override func cancelOperation(_ sender: Any?) { onCancel?() }              // Esc
 }
 
 final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate, PHPickerViewControllerDelegate {
@@ -172,7 +173,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindo
     init(_ o: Options, scan: Bool, library: Bool = false) { opts = o; scanFirst = scan; startInLibrary = library }
 
     func applicationDidFinishLaunching(_ n: Notification) {
-        // Utan registreringen frågar AppKit aldrig vår mottagare, och Continuity-raden förblir tom.
+        // Talar om för tjänstemekanismen vilka typer appen kan ta emot.
         NSApp.registerServicesMenuSendTypes([], returnTypes: NSImage.imageTypes.map { NSPasteboard.PasteboardType($0) })
         let size = NSSize(width: 300, height: 64)
         let mouse = NSEvent.mouseLocation
@@ -183,14 +184,20 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindo
         panel.delegate = self
         panel.isReleasedWhenClosed = false
 
-        receiver = Receiver(frame: NSRect(origin: .zero, size: size))
+        let content = NSView(frame: NSRect(origin: .zero, size: size))
+        receiver = Receiver(frame: NSRect(x: 0, y: 0, width: 4, height: 4))   // osynlig mottagare
+        receiver.isRichText = true
+        receiver.importsGraphics = true
+        receiver.drawsBackground = false
+        receiver.insertionPointColor = .clear
         receiver.onReceive = { [weak self] pb in self?.receive(pb) ?? false }
         receiver.onCancel = { [weak self] in self?.finish() }
         label = NSTextField(labelWithString: "")
         label.frame = NSRect(x: 14, y: 20, width: size.width - 28, height: 22)
         label.textColor = .secondaryLabelColor
-        receiver.addSubview(label)
-        panel.contentView = receiver
+        content.addSubview(receiver)
+        content.addSubview(label)
+        panel.contentView = content
 
         NSApp.activate(ignoringOtherApps: true)
         panel.makeKeyAndOrderFront(nil)
@@ -218,9 +225,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindo
         timer?.invalidate()
         let menu = NSMenu()
         menu.delegate = self
-        let item = NSMenuItem(title: "Importera från iPhone eller iPad", action: nil, keyEquivalent: "")
-        item.identifier = NSMenuItem.importFromDeviceIdentifier
-        menu.addItem(item)
+        let importItem = Controller.importFromDeviceItem()
+        menu.addItem(importItem)
         menu.addItem(.separator())
         let pick = NSMenuItem(title: "Välj bland tagna bilder …", action: #selector(noop), keyEquivalent: "")
         pick.target = self
@@ -234,16 +240,18 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindo
         highlighted = nil
         label.stringValue = "Välj i menyn …"
 
-        // Som en riktig kontextmeny (högerklick): det är där AppKit fyller i Continuity-raden.
-        if let ev = NSEvent.mouseEvent(with: .rightMouseDown, location: NSPoint(x: 8, y: receiver.bounds.height - 8),
-                                       modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                                       windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) {
+        // Visa som kontextmeny (högerklick), knuten till den osynliga mottagaren.
+        let content = panel.contentView!
+        let ev = NSEvent.mouseEvent(with: .rightMouseDown, location: NSPoint(x: 8, y: content.bounds.height - 8),
+                                    modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                    windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)
+        Controller.bindContinuity(menu: menu, event: ev, responder: receiver)
+        if let ev {
             NSMenu.popUpContextMenu(menu, with: ev, for: receiver)
         } else {
-            menu.popUp(positioning: nil, at: NSPoint(x: 0, y: receiver.bounds.height), in: receiver)
+            menu.popUp(positioning: nil, at: NSPoint(x: 0, y: content.bounds.height), in: content)
         }
 
-        if reopened && !shownAgain { shownAgain = true; DispatchQueue.main.async { self.showMenu() }; return }
         // popUp blockerar tills menyn stängs. Inget markerat = användaren stängde menyn.
         if highlighted == nil || highlighted === cancelItem { finish(); return }
         if highlighted === pickItem { showPicker(); return }
@@ -254,23 +262,51 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindo
         }
     }
 
+    /// Den publika vägen (ett menyval med `importFromDeviceIdentifier`) fylls bara i av AppKit
+    /// när valet sitter i appens huvudmeny — och en bakgrundsapp har ingen. AppKit har en egen
+    /// fabrik för färdiga Continuity-menyval; använd den, med den publika vägen som reserv.
+    static func importFromDeviceItem() -> NSMenuItem {
+        let sel = NSSelectorFromString("standardImportFromDeviceMenuItem")
+        if NSMenuItem.responds(to: sel), let item = NSMenuItem.perform(sel)?.takeUnretainedValue() as? NSMenuItem {
+            return item
+        }
+        let item = NSMenuItem(title: "Importera från iPhone eller iPad", action: nil, keyEquivalent: "")
+        item.identifier = NSMenuItem.importFromDeviceIdentifier
+        return item
+    }
+
+    /// Continuity-valen valideras av SidecarUI:s `SidecarMenuController`, som behöver veta vilken
+    /// responder som ska ta emot bilden. AppKit talar om det när det bygger en kontextmeny åt en
+    /// vy; vår meny byggs för hand, så vi gör samma anrop själva.
+    static func bindContinuity(menu: NSMenu, event: NSEvent?, responder: NSResponder) {
+        guard let cls = NSClassFromString("SidecarMenuController") as? NSObject.Type else { return }
+        let shared = NSSelectorFromString("sharedController")
+        guard cls.responds(to: shared), let ctl = cls.perform(shared)?.takeUnretainedValue() as? NSObject else { return }
+        let sel = NSSelectorFromString("updateMenu:withEvent:withFlags:withResponder:")
+        guard ctl.responds(to: sel) else { return }
+        typealias Fn = @convention(c) (NSObject, Selector, NSMenu, NSEvent?, UInt, NSResponder?) -> Void
+        let fn = unsafeBitCast(ctl.method(for: sel), to: Fn.self)
+        fn(ctl, sel, menu, event, 0, responder)
+    }
+
     @objc func noop() {}   // valet läses av via `highlighted` när menyn stängts
 
-    var reopened = false
-    var shownAgain = false
     func menuWillOpen(_ menu: NSMenu) {
-        // Första öppningen är det som aktiverar appen; Continuity-raden fylls bara i när appen
-        // redan är aktiv. Stäng då direkt och öppna menyn igen.
-        if !NSApp.isActive && !reopened {
-            reopened = true
-            highlighted = nil
-            DispatchQueue.main.async { menu.cancelTrackingWithoutAnimation() }
-            return
-        }
         if ProcessInfo.processInfo.environment["CLAUDE_DROP_DEBUG"] != nil {
             let dump = { (tag: String) in
                 log("[\(tag)] active=\(NSApp.isActive) key=\(NSApp.keyWindow != nil) fr=\(String(describing: NSApp.keyWindow?.firstResponder))")
-                for i in menu.items { log("  '\(i.title)' enabled=\(i.isEnabled) hidden=\(i.isHidden) sub=\(i.submenu?.items.map(\.title) ?? [])") }
+                for i in menu.items { for j in i.submenu?.items ?? [] { if let t = j.target as? NSObject, let a = j.action, a == NSSelectorFromString("importFromDevice:") {
+                    typealias V = @convention(c) (NSObject, Selector, NSMenuItem) -> Bool
+                    let vs = NSSelectorFromString("validateMenuItem:")
+                    log("    validate '\(j.title)' → \(unsafeBitCast(t.method(for: vs), to: V.self)(t, vs, j))")
+                } } }
+                for i in menu.items { if let sm = i.submenu {
+                    log("  submenu autoenables=\(sm.autoenablesItems) delegate=\(String(describing: sm.delegate))")
+                    for j in sm.items { if let r = j.representedObject as? NSObject, r.responds(to: NSSelectorFromString("returnTypes")) {
+                        log("    returnTypes=\(String(describing: r.value(forKey: "returnTypes"))) sendTypes=\(String(describing: r.value(forKey: "combinedSendTypes")))") } }
+                    for j in sm.items { log("    '\(j.title)' action=\(j.action.map(NSStringFromSelector) ?? "nil") target=\(String(describing: j.target)) rep=\(String(describing: j.representedObject)) tag=\(j.tag) id=\(j.identifier?.rawValue ?? "")") }
+                } }
+                for i in menu.items { log("  '\(i.title)' enabled=\(i.isEnabled) hidden=\(i.isHidden) sub=\(i.submenu?.items.map { "\($0.title)[\($0.isEnabled ? "på" : "av")]" } ?? [])") }
             }
             dump("open")
             let t = Timer(timeInterval: 2.5, repeats: false) { _ in dump("2.5s") }
@@ -435,7 +471,7 @@ case .camera, .library:
     var scan = false, library = false
     if case .camera(let s) = opts.mode { scan = s } else { library = true }
     let app = NSApplication.shared
-    app.setActivationPolicy(ProcessInfo.processInfo.environment["CLAUDE_DROP_REGULAR"] != nil ? .regular : .accessory)
+    app.setActivationPolicy(.accessory)
     let controller = Controller(opts, scan: scan, library: library)
     app.delegate = controller
     app.run()
