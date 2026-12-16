@@ -1,5 +1,5 @@
 #!/bin/bash
-# A downloadable, notarized Claude Drop: dist/ClaudeDrop-<version>.zip (+ .sha256),
+# A downloadable, notarized Claude Photo: dist/ClaudePhoto-<version>.zip (+ .sha256),
 # copied into site/download/ with the version, size and checksum updated in site/.
 #
 # The upload uses the account signed in under Xcode › Settings › Accounts (team V783A2L763); no password here.
@@ -16,7 +16,7 @@ FETCH=0; [ "${1:-}" = "--fetch" ] && FETCH=1
 
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 TEAM=V783A2L763
-NAME=ClaudeDrop
+NAME=ClaudePhoto
 RELEASE=build/release
 ARCHIVE="$RELEASE/$NAME.xcarchive"
 
@@ -73,8 +73,8 @@ SIG=$(codesign -dvv "$APP" 2>&1)   # into a variable first: grep -q closing the 
 grep -q "Authority=Developer ID Application" <<<"$SIG" || { echo "✗ not Developer ID signed"; exit 1; }
 grep -q "flags=.*runtime" <<<"$SIG" || { echo "✗ no hardened runtime"; exit 1; }
 [ -f "$APP/Contents/Resources/skill/SKILL.md" ] || { echo "✗ the skill is missing from the app"; exit 1; }
-HELP=$("$APP/Contents/MacOS/claude-drop" --help)
-grep -q "claude-drop install" <<<"$HELP" || { echo "✗ the tool does not run"; exit 1; }
+HELP=$("$APP/Contents/MacOS/claude-photo" --help)
+grep -q "claude-photo install" <<<"$HELP" || { echo "✗ the tool does not run"; exit 1; }
 spctl --assess --type execute -vv "$APP" 2>&1 | tee "$RELEASE/gatekeeper.log"
 grep -q 'Notarized Developer ID' "$RELEASE/gatekeeper.log" || { echo "✗ Gatekeeper does not see the app as notarized"; exit 1; }
 

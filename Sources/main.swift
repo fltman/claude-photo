@@ -1,22 +1,22 @@
-// claude-drop — get photos from your iPhone straight into a project folder.
+// claude-photo — get photos from your iPhone straight into a project folder.
 //
-//   claude-drop [photo|scan] [--to DIR] [--many] [--timeout SEC]
+//   claude-photo [photo|scan] [--to DIR] [--many] [--timeout SEC]
 //       Shows the Continuity Camera menu (Take Photo, Scan Documents, Add Sketch, plus
 //       "Choose from photos …") at the mouse pointer. Photos are saved to DIR
 //       (default ./photos) as JPEG, scans as PDF, sketches as PNG.
-//   claude-drop pick [--to DIR]
+//   claude-photo pick [--to DIR]
 //       Opens the Photos library picker (your iCloud photos) with multiple selection.
-//   claude-drop airdrop [MINUTES] [--to DIR]
+//   claude-photo airdrop [MINUTES] [--to DIR]
 //       Collects images that arrived in ~/Downloads in the last MINUTES (default 15)
 //       and converts HEIC to JPEG. The originals in Downloads are left alone.
-//   claude-drop install | uninstall
-//       Links ~/.local/bin/claude-drop to this app and installs the /photo skill for
+//   claude-photo install | uninstall
+//       Links ~/.local/bin/claude-photo to this app and installs the /photo skill for
 //       Claude Code (~/.claude/skills/photo) from the copy inside the app.
 //
 // Swedish aliases: foto, skanna, välj, --till, --flera.
 // Saved files are printed as absolute paths, one per line, on stdout.
 // Exit code 0 = at least one image saved, 1 = cancelled / nothing found, 2 = error.
-// CLAUDE_DROP_DEBUG=1 logs what happens in the menu to stderr.
+// CLAUDE_PHOTO_DEBUG=1 logs what happens in the menu to stderr.
 
 import AppKit
 import ImageIO
@@ -34,17 +34,17 @@ struct Options {
     var timeout: TimeInterval = 300
 }
 
-let debug = ProcessInfo.processInfo.environment["CLAUDE_DROP_DEBUG"] != nil
+let debug = ProcessInfo.processInfo.environment["CLAUDE_PHOTO_DEBUG"] != nil
 func log(_ s: String) { FileHandle.standardError.write((s + "\n").data(using: .utf8)!) }
 func debugLog(_ s: @autoclosure () -> String) { if debug { log(s()) } }
 
 let usage = """
-    claude-drop [photo|scan|pick] [--to DIR] [--many] [--timeout SEC]
-    claude-drop airdrop [MINUTES] [--to DIR]
-    claude-drop install | uninstall
+    claude-photo [photo|scan|pick] [--to DIR] [--many] [--timeout SEC]
+    claude-photo airdrop [MINUTES] [--to DIR]
+    claude-photo install | uninstall
     """
 
-/// This executable with symlinks resolved, and the ClaudeDrop.app it lives in.
+/// This executable with symlinks resolved, and the ClaudePhoto.app it lives in.
 func ownExecutable() -> URL {
     (Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments[0])).resolvingSymlinksInPath()
 }
@@ -154,14 +154,14 @@ func runAirdrop(minutes: Double, outDir: URL) -> Never {
 // MARK: - Install
 
 let home = FileManager.default.homeDirectoryForCurrentUser
-let binLink = home.appendingPathComponent(".local/bin/claude-drop")
+let binLink = home.appendingPathComponent(".local/bin/claude-photo")
 let skillDir = home.appendingPathComponent(".claude/skills/photo")
 let oldSkillDir = home.appendingPathComponent(".claude/skills/foto")   // the skill's name before 1.0
 
 /// Removes the old /foto skill, but only if it is ours.
 func removeOldSkill() throws {
     let file = oldSkillDir.appendingPathComponent("SKILL.md")
-    if let text = try? String(contentsOf: file, encoding: .utf8), text.contains("claude-drop") {
+    if let text = try? String(contentsOf: file, encoding: .utf8), (text.contains("claude-photo") || text.contains("claude-drop")) {
         try FileManager.default.removeItem(at: oldSkillDir)
     }
 }
@@ -175,9 +175,9 @@ func removeIfPresent(_ url: URL) throws {
 
 func runInstall() -> Never {
     let exe = ownExecutable(), bundle = ownBundle()
-    guard bundle.pathExtension == "app" else { log("run install from inside ClaudeDrop.app"); exit(2) }
+    guard bundle.pathExtension == "app" else { log("run install from inside ClaudePhoto.app"); exit(2) }
     if bundle.path.contains("/AppTranslocation/") {
-        log("macOS is running the app from a temporary copy. Move ClaudeDrop.app to Applications first, then run install again.")
+        log("macOS is running the app from a temporary copy. Move ClaudePhoto.app to Applications first, then run install again.")
         exit(2)
     }
     let skillSource = bundle.appendingPathComponent("Contents/Resources/skill/SKILL.md")
@@ -196,7 +196,7 @@ func runInstall() -> Never {
     } catch { log("install failed: \(error.localizedDescription)"); exit(2) }
 
     print("Installed:")
-    print("  ~/.local/bin/claude-drop → \(exe.path)")
+    print("  ~/.local/bin/claude-photo → \(exe.path)")
     print("  ~/.claude/skills/photo/SKILL.md (the /photo skill for Claude Code)")
     let path = (ProcessInfo.processInfo.environment["PATH"] ?? "").split(separator: ":").map(String.init)
     if !path.contains(binLink.deletingLastPathComponent().path) {
@@ -208,14 +208,14 @@ func runInstall() -> Never {
 
 func runUninstall() -> Never {
     do {
-        if let dest = try? FileManager.default.destinationOfSymbolicLink(atPath: binLink.path), dest.hasSuffix("/claude-drop") {
-            try FileManager.default.removeItem(at: binLink); print("removed ~/.local/bin/claude-drop")
+        if let dest = try? FileManager.default.destinationOfSymbolicLink(atPath: binLink.path), dest.hasSuffix("/claude-photo") {
+            try FileManager.default.removeItem(at: binLink); print("removed ~/.local/bin/claude-photo")
         }
         if (try? skillDir.checkResourceIsReachable()) == true || (try? FileManager.default.destinationOfSymbolicLink(atPath: skillDir.path)) != nil {
             try FileManager.default.removeItem(at: skillDir); print("removed ~/.claude/skills/photo")
         }
     } catch { log("uninstall failed: \(error.localizedDescription)"); exit(2) }
-    print("Move ClaudeDrop.app to the Trash to finish.")
+    print("Move ClaudePhoto.app to the Trash to finish.")
     exit(0)
 }
 
@@ -279,7 +279,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindo
         let mouse = NSEvent.mouseLocation
         panel = KeyPanel(contentRect: NSRect(x: mouse.x - 20, y: mouse.y - size.height, width: size.width, height: size.height),
                          styleMask: [.titled, .closable, .utilityWindow], backing: .buffered, defer: false)
-        panel.title = "Claude Drop → \(opts.outDir.deletingLastPathComponent().lastPathComponent)/\(opts.outDir.lastPathComponent)"
+        panel.title = "Claude Photo → \(opts.outDir.deletingLastPathComponent().lastPathComponent)/\(opts.outDir.lastPathComponent)"
         panel.level = .floating
         panel.delegate = self
         panel.isReleasedWhenClosed = false
@@ -536,9 +536,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindo
 /// Continuity Camera never fills in its menu. So relaunch through LaunchServices (`open`), which
 /// activates the app, and pass the child's output through.
 func relaunchThroughLaunchServices(outDir: URL) -> Never {
-    let bundle = ownBundle()   // through symlinks such as ~/.local/bin/claude-drop
-    guard bundle.pathExtension == "app" else { log("must be run from inside ClaudeDrop.app (found \(bundle.path))"); exit(2) }
-    let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("claude-drop-\(getpid())")
+    let bundle = ownBundle()   // through symlinks such as ~/.local/bin/claude-photo
+    guard bundle.pathExtension == "app" else { log("must be run from inside ClaudePhoto.app (found \(bundle.path))"); exit(2) }
+    let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("claude-photo-\(getpid())")
     try? FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
     let out = tmp.appendingPathComponent("out"), err = tmp.appendingPathComponent("err")
     let code = tmp.appendingPathComponent("code")
@@ -546,11 +546,11 @@ func relaunchThroughLaunchServices(outDir: URL) -> Never {
     FileManager.default.createFile(atPath: err.path, contents: nil)
 
     let args = Array(CommandLine.arguments.dropFirst()) + ["--to", outDir.path]   // the child starts in /
-    let env = ProcessInfo.processInfo.environment.filter { $0.key.hasPrefix("CLAUDE_DROP_") }
+    let env = ProcessInfo.processInfo.environment.filter { $0.key.hasPrefix("CLAUDE_PHOTO_") }
         .flatMap { ["--env", "\($0.key)=\($0.value)"] }
     let p = Process()
     p.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-    p.arguments = ["-n", "-W", "--stdout", out.path, "--stderr", err.path, "--env", "CLAUDE_DROP_CHILD=\(code.path)"]
+    p.arguments = ["-n", "-W", "--stdout", out.path, "--stderr", err.path, "--env", "CLAUDE_PHOTO_CHILD=\(code.path)"]
         + env + [bundle.path, "--args"] + args
     do { try p.run() } catch { log("could not launch the app: \(error)"); exit(2) }
     p.waitUntilExit()
@@ -565,7 +565,7 @@ func relaunchThroughLaunchServices(outDir: URL) -> Never {
 /// The child writes its exit code to a file, since `open -W` does not pass it on.
 func exitChild(_ status: Int32) -> Never {
     fflush(stdout)
-    if let path = ProcessInfo.processInfo.environment["CLAUDE_DROP_CHILD"] {
+    if let path = ProcessInfo.processInfo.environment["CLAUDE_PHOTO_CHILD"] {
         try? "\(status)".write(toFile: path, atomically: true, encoding: .utf8)
     }
     exit(status)
@@ -580,7 +580,7 @@ case .install:
 case .uninstall:
     runUninstall()
 case .camera, .library:
-    if ProcessInfo.processInfo.environment["CLAUDE_DROP_CHILD"] == nil { relaunchThroughLaunchServices(outDir: opts.outDir) }
+    if ProcessInfo.processInfo.environment["CLAUDE_PHOTO_CHILD"] == nil { relaunchThroughLaunchServices(outDir: opts.outDir) }
     var scan = false
     if case .camera(let s) = opts.mode { scan = s }
     let library: Bool

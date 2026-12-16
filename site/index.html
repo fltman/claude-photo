@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Claude Drop — from your iPhone's camera to Claude Code in one command</title>
+  <title>Claude Photo — from your iPhone's camera to Claude Code in one command</title>
   <meta name="description" content="A free, open-source Mac tool for Claude Code. Type /photo, take the picture with your iPhone, and it lands in your project as a JPEG — with Claude already looking at it. No AirDrop, no HEIC, no dragging files.">
-  <meta property="og:title" content="Claude Drop — /photo for Claude Code">
+  <meta property="og:title" content="Claude Photo — /photo for Claude Code">
   <meta property="og:description" content="Type /photo, take the picture with your iPhone, and it lands in your project with Claude already looking at it.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://bjarby.com/claude-photo/">
@@ -26,13 +26,13 @@
 <header class="nav">
   <a class="brand" href="#top">
     <img src="assets/icon.svg" alt="" width="28" height="28">
-    <span>Claude Drop</span>
+    <span>Claude Photo</span>
   </a>
   <nav>
     <a href="#features">Features</a>
     <a href="#how">How it works</a>
     <a href="#questions">Questions</a>
-    <a href="https://github.com/fltman/claude-drop">GitHub</a>
+    <a href="https://github.com/fltman/claude-photo">GitHub</a>
     <a class="nav-cta" href="#install">Install</a>
   </nav>
 </header>
@@ -54,7 +54,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
           Install
         </a>
-        <a class="btn btn-ghost" href="https://github.com/fltman/claude-drop">View on GitHub</a>
+        <a class="btn btn-ghost" href="https://github.com/fltman/claude-photo">View on GitHub</a>
       </div>
       <p class="meta">
         Version <span data-version>1.0</span> · macOS 14 or later · Apple Silicon &amp; Intel ·
@@ -68,7 +68,7 @@
           <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span class="term-title">my-app — claude</span></div>
           <div class="term-body">
             <p class="t-line t-prompt"><span class="t-caret">&gt;</span> <span id="t-typed"></span><span class="t-cursor"></span></p>
-            <p class="t-line t-run"><span class="t-dot">●</span> <b>Bash</b>(claude-drop photo)</p>
+            <p class="t-line t-run"><span class="t-dot">●</span> <b>Bash</b>(claude-photo photo)</p>
             <p class="t-line t-wait">  ⎿ Waiting for the photo …</p>
             <p class="t-line t-saved">  ⎿ <span class="t-path">photos/photo-20261216-045033.jpg</span></p>
             <p class="t-line t-read"><span class="t-dot">●</span> <b>Read</b>(photos/photo-20261216-045033.jpg)</p>
@@ -120,7 +120,7 @@
     <h2>Five steps became one</h2>
     <p>
       Getting a phone photo into a coding session used to take five steps: take it, AirDrop it, find it in Downloads,
-      convert it from HEIC, and drag it into the project before telling Claude where it is. Claude Drop puts the
+      convert it from HEIC, and drag it into the project before telling Claude where it is. Claude Photo puts the
       Mac's own Continuity Camera, the <i>Import from iPhone</i> you get when you right-click the desktop, behind a
       single command.
     </p>
@@ -158,12 +158,12 @@
       <article class="card">
         <div class="card-icon ci-blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8.5 15.5a5 5 0 0 1 0-7m7 0a5 5 0 0 1 0 7M5.6 18.4a9 9 0 0 1 0-12.8m12.8 0a9 9 0 0 1 0 12.8"/></svg></div>
         <h3>Already AirDropped?</h3>
-        <p>Ask Claude to fetch it. Claude Drop collects the latest images from Downloads, converts them and leaves the originals where they are.</p>
+        <p>Ask Claude to fetch it. Claude Photo collects the latest images from Downloads, converts them and leaves the originals where they are.</p>
       </article>
       <article class="card">
         <div class="card-icon ci-violet"><svg viewBox="0 0 24 24"><path d="m5 8 4 4-4 4M12 17h7"/></svg></div>
         <h3>Plain command line too</h3>
-        <p><code>claude-drop photo --to assets</code> prints the saved paths, one per line. It works from any script, not just Claude.</p>
+        <p><code>claude-photo photo --to assets</code> prints the saved paths, one per line. It works from any script, not just Claude.</p>
       </article>
     </div>
   </section>
@@ -173,12 +173,12 @@
     <div class="private-text">
       <h2>How it works</h2>
       <p>
-        <code>/photo</code> is a Claude Code skill. It runs <code>claude-drop</code>, a small Mac app that shows the
+        <code>/photo</code> is a Claude Code skill. It runs <code>claude-photo</code>, a small Mac app that shows the
         Continuity Camera menu at your mouse pointer and waits for the picture. When the picture arrives, the app
         saves it, prints the path and quits. Claude then reads the image and carries on.
       </p>
       <ul class="method">
-        <li><b>Nothing leaves your Mac.</b> The photo travels from your iPhone to your Mac over Apple's own Continuity, and Claude Drop makes no network requests.</li>
+        <li><b>Nothing leaves your Mac.</b> The photo travels from your iPhone to your Mac over Apple's own Continuity, and Claude Photo makes no network requests.</li>
         <li><b>Only what you pick.</b> The Photos picker gives the app the photos you select and nothing else. It needs no access to your library.</li>
         <li><b>Plain files.</b> Photos are saved as JPEG, scans as PDF and sketches as PNG, in <code>./photos</code> or wherever you ask.</li>
         <li><b>Signed and notarized.</b> The app is signed with Developer ID and notarized by Apple. The source is on GitHub under the MIT license.</li>
@@ -199,31 +199,31 @@
   <section class="download" id="install">
     <div class="dl-card">
       <img src="assets/icon.svg" alt="" width="84" height="84">
-      <h2>Install Claude Drop</h2>
+      <h2>Install Claude Photo</h2>
       <p>Free and open source, with no account or analytics. Paste this into Terminal:</p>
       <div class="oneliner">
         <code id="oneliner">curl -fsSL https://bjarby.com/claude-photo/install.sh | zsh</code>
         <button type="button" class="copy" id="copy" aria-label="Copy the install command">Copy</button>
       </div>
       <p class="small">
-        It downloads the notarized app, checks its SHA-256 checksum and puts it in <code>~/Applications</code>. It then links <code>claude-drop</code>
+        It downloads the notarized app, checks its SHA-256 checksum and puts it in <code>~/Applications</code>. It then links <code>claude-photo</code>
         into <code>~/.local/bin</code> and the <code>/photo</code> skill into <code>~/.claude/skills</code>.
         <a href="install.sh">Read the script</a> first if you like.
       </p>
       <p class="or">or by hand</p>
-      <a class="btn btn-ghost" href="download/ClaudeDrop-1.0.zip" download>
+      <a class="btn btn-ghost" href="download/ClaudePhoto-1.0.zip" download>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
         Download version <span data-version>1.0</span>
       </a>
       <ol class="steps">
-        <li>Unzip the download and move <code>ClaudeDrop.app</code> to Applications.</li>
-        <li>In Terminal, run <code>/Applications/ClaudeDrop.app/Contents/MacOS/claude-drop install</code></li>
+        <li>Unzip the download and move <code>ClaudePhoto.app</code> to Applications.</li>
+        <li>In Terminal, run <code>/Applications/ClaudePhoto.app/Contents/MacOS/claude-photo install</code></li>
         <li>Restart Claude Code and type <code>/photo</code>.</li>
       </ol>
       <p class="meta">macOS 14 or later · Apple Silicon &amp; Intel · signed with Developer ID and notarized by Apple · <span data-size>144 KB</span></p>
       <details class="checksum">
         <summary>SHA-256 checksum</summary>
-        <code data-sha>952804495a7ec1bf7a14f47dc9bb43d55b477326730eb4df8ff88c9031028ca2</code>
+        <code data-sha>580c47489108363d258c7a55ab4d0388db7172bc65f827661a6d73ec8c974c56</code>
       </details>
       <p class="small">
         Your iPhone (or iPad) needs to be signed in to the same Apple Account as the Mac, with Wi-Fi and Bluetooth on.
@@ -249,19 +249,19 @@
     </details>
     <details>
       <summary>Can I use it without Claude Code?</summary>
-      <p>Yes. <code>claude-drop photo</code>, <code>pick</code>, <code>scan</code> and <code>airdrop</code> work from any terminal or script. Each saved file is printed as a path on its own line.</p>
+      <p>Yes. <code>claude-photo photo</code>, <code>pick</code>, <code>scan</code> and <code>airdrop</code> work from any terminal or script. Each saved file is printed as a path on its own line.</p>
     </details>
     <details>
       <summary>Nothing happens, or the menu has no iPhone in it.</summary>
-      <p>Right-click your desktop and check that <i>Import from iPhone</i> lists your phone. If it doesn't, check the Apple Account, Wi-Fi and Bluetooth. If it does, run <code>CLAUDE_DROP_DEBUG=1 claude-drop photo</code> and <a href="https://github.com/fltman/claude-drop/issues">open an issue</a> with the output.</p>
+      <p>Right-click your desktop and check that <i>Import from iPhone</i> lists your phone. If it doesn't, check the Apple Account, Wi-Fi and Bluetooth. If it does, run <code>CLAUDE_PHOTO_DEBUG=1 claude-photo photo</code> and <a href="https://github.com/fltman/claude-photo/issues">open an issue</a> with the output.</p>
     </details>
     <details>
       <summary>How do I uninstall it?</summary>
-      <p>Run <code>claude-drop uninstall</code>. It removes the command and the skill. Then move <code>ClaudeDrop.app</code> to the Trash.</p>
+      <p>Run <code>claude-photo uninstall</code>. It removes the command and the skill. Then move <code>ClaudePhoto.app</code> to the Trash.</p>
     </details>
     <details>
       <summary>Is this made by Anthropic?</summary>
-      <p>No. Claude Drop is an independent, open-source tool for Claude Code. It isn't made, endorsed or supported by Anthropic.</p>
+      <p>No. Claude Photo is an independent, open-source tool for Claude Code. It isn't made, endorsed or supported by Anthropic.</p>
     </details>
   </section>
 
@@ -270,10 +270,10 @@
 <footer class="footer">
   <p>
     Made by Anders Bjarby ·
-    <a href="https://github.com/fltman/claude-drop">GitHub</a> ·
+    <a href="https://github.com/fltman/claude-photo">GitHub</a> ·
     <a href="https://www.patreon.com/AndersBjarby">Support on Patreon</a>
   </p>
-  <p class="fine">Claude and Claude Code are trademarks of Anthropic. Claude Drop is not affiliated with Anthropic. iPhone and Continuity Camera are trademarks of Apple.</p>
+  <p class="fine">Claude and Claude Code are trademarks of Anthropic. Claude Photo is not affiliated with Anthropic. iPhone and Continuity Camera are trademarks of Apple.</p>
 </footer>
 
 <script src="assets/app.js?v=2"></script>
