@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Bygger build/ClaudeDrop.app (en riktig app-bundle behövs för att Continuity Camera ska hitta appen).
+# Builds build/ClaudeDrop.app (an app bundle, so it can be relaunched through LaunchServices).
 set -euo pipefail
 cd "${0:A:h}"
 APP=build/ClaudeDrop.app
